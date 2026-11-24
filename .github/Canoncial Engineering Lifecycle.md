@@ -1,5 +1,19 @@
 # Standard CICD Engineering, Release & Application Promotion Workflow
 
+<!--
+Design Rationale — Canonical Engineering Lifecycle
+
+This 16-step lifecycle establishes the required execution sequence for AI-assisted engineering changes across the central CICD repository and consuming application repositories.
+
+The process addresses common engineering and AI-agent failure modes, including incomplete context, incorrect assumptions, unauthorised changes, insufficient validation, false-positive CI/CD results, premature PR promotion, temporary development dependencies and unsupported claims of successful completion.
+
+The sequence separates requirements analysis, implementation, integration validation, human review, immutable CICD release publication and final application validation to ensure changes are verified before progressing through the engineering lifecycle.
+
+AGENTS.md defines WHAT is permitted and required, SKILL.md defines HOW engineering activities are executed, and this document defines WHEN activities occur and in WHAT ORDER.
+
+Existing engineering tests, quality gates, repository protections and human approvals remain authoritative. The lifecycle does not introduce separate AI-specific evaluation gates where existing engineering controls provide sufficient verification.
+-->
+
 This 16-step process describes the standard engineering lifecycle for a central CICD repository and its consuming application repositories. It uses one semantic version for the entire CICD repository, immutable release tags created on merged commits, and evidence-based validation.
 
 1. **Requirements Analysis and Pipeline Selection:** GitHub Copilot analyses the user prompt, identifies the target pipeline (PR or Build), confirms the authorised change scope and reads the applicable `AGENTS.md` and `SKILL.md` files.
@@ -37,7 +51,7 @@ This 16-step process describes the standard engineering lifecycle for a central 
 
 15. **Final Human Review and Merge:** The human reviewer evaluates the application changes, CICD release version, execution evidence and outstanding findings. Once approved, merge the application PR through the established GitHub process.
 
-16. **Final Reporting and Cleanup:** Record the CICD release version, PR URLs, commit SHAs, validation results, execution logs and final outcomes. Remove temporary feature branches when no longer referenced. Preserve immutable release tags and supporting evidence.
+16. **Final Reporting and Cleanup:** Record the CICD release version, PR URLs, commit SHAs, validation results, execution logs and final outcomes. Remove temporary feature branches only when explicitly authorised and no longer referenced. Preserve immutable release tags and supporting evidence.
 
 ## Important governance requirement
 

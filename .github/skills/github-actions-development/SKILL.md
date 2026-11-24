@@ -5,6 +5,15 @@ description: Develop and validate GitHub Actions composite actions and reusable 
 
 # GitHub Actions development - versioned release runbook
 
+<!--
+AI Reliability and Verification
+
+The verification procedures in this Skill address common AI-agent failure modes, including incorrect assumptions, incomplete context, tool execution failures, hallucinated results, false confidence and unsupported claims of successful completion.
+
+The procedures require current engineering evidence, actual execution logs, expected-versus-observed validation and explicit reporting of unresolved limitations.
+
+Existing engineering tests and quality gates remain authoritative. No separate AI evaluation framework is required when these controls provide sufficient verification.
+-->
 ## Human quick reference
 
 Read `cicd/.github/Canoncial Engineering Lifecycle.md` at the start of every relevant task. Its 16-step sequence is the canonical workflow; this Skill describes **how** to execute it. This is the only shared CI/CD execution Skill; consuming application repositories use their own `AGENTS.md` policies rather than duplicate Skills. The applicable `AGENTS.md` files define **policy** and take precedence for repository-specific authorisation and safety. Do not substitute a previous conversation summary for the actual file.
@@ -36,12 +45,32 @@ Before creating a feature branch, check whether the proposed branch name current
 4. For PR Pipeline integration, temporarily point the authorised application caller to the matching CICD feature branch; preserve unrelated workflow configuration. Do not alter the unselected Build Pipeline.
 5. Validate YAML, composite metadata, dependencies, workflow-call compatibility, permissions, action references, Gradle/tests as appropriate, and `git diff --check`. Record results.
 
+<!--
+Design Rationale — Draft PRs and Integration Validation
+
+Cross-repository changes require coordinated validation before either repository is considered ready for production.
+
+Draft PRs provide traceability, visibility and a place to record integration evidence while changes remain under development.
+
+Feature-branch validation confirms that the application can execute the unreleased CICD implementation before the CICD repository is reviewed, merged and released.
+-->
+
 ## Phase C - Steps 6-8: Draft PRs, release label, feature validation
 
 1. Commit and push only task changes. Create cross-linked **Draft** PRs in CICD and affected application repository/repositories before final integration validation. Target `main`; record temporary refs, acceptance criteria and planned evidence.
 2. Classify CICD change: `release:patch` (backward-compatible fix), `release:minor` (backward-compatible feature), or `release:major` (breaking change). Apply **exactly one** label to the CICD PR and verify via GitHub that it is present. Explain rationale; if ambiguous, request clarification. Do not assume the release workflow will infer the label.
 3. Execute the application PR pipeline against the CICD feature branch. Identify run URL/ID, latest application SHA, workflow, jobs and executing steps. Inspect **actual logs**, not just success status. Compare output to acceptance criteria and known expected results; where applicable, validate relevant edge cases and failure conditions. Use appropriate known baselines or test artifacts rather than plausible-looking output.
 4. Classify failures and remediate only authorised, task-related causes. Never weaken scans, bypass checks, or call skipped/absent checks successful. Document accepted pre-existing findings separately from new regressions. Update evidence in both Draft PRs.
+
+<!--
+Design Rationale — Safe Branch and PR Reconciliation
+
+This procedure addresses situations where historical pull requests, reused branch names, stale worktrees or divergent local and remote references create ambiguity.
+
+Agents must establish current branch and PR identity using authoritative Git and GitHub evidence rather than relying on names or historical records alone.
+
+The procedure prevents unnecessary recreation of branches, duplicate pull requests and destructive recovery operations.
+-->
 
 ### Historical PR and Feature-Branch Reconciliation
 
@@ -66,6 +95,16 @@ Record the current local and remote branch SHAs, relevant historical PR referenc
 1. Verify feature-branch evidence, CICD required checks, exactly one release label, and that internal action references will remain valid after branch deletion. Confirm CICD PR has no temporary internal action references; promote **CICD PR only** to Ready for Review when applicable conditions are met.
 2. Request review from `frankbuttigieg93-png` if GitHub permits. The agent MUST NOT directly approve or merge. Wait for a human-authorised merge or separately authorised GitHub auto-merge; do not claim that the agent can wait indefinitely in the background.
 3. Once the merge is observed, confirm the actual CICD merged SHA and the release workflow result. Verify the published immutable semantic-version tag points to that SHA, represents the whole CICD repository, and is protected against moving or deletion. Do not create/move tags or install automation unless authorised for the task. If release automation fails, report the blocker rather than inventing a tag.
+
+<!--
+Design Rationale — Immutable Release Adoption
+
+Successful integration testing against a CICD feature branch does not prove that the final published CICD release behaves identically.
+
+After the CICD release is published, the consuming application's caller must reference the immutable release and execute fresh validation against that version.
+
+This ensures that the application is validated against the actual dependency it will use after merge, rather than an unreleased development reference.
+-->
 
 ## Phase E - Steps 12-13: application adoption and final verification
 
